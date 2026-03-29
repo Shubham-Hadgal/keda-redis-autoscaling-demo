@@ -1,0 +1,20 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: flask-worker-scaledobject
+  namespace: keda-demo
+spec:
+  scaleTargetRef:
+    name: flask-worker          # must match your Deployment name exactly
+
+  pollingInterval: 5            # check Redis queue every 5 seconds
+  cooldownPeriod: 15            # wait 15s after queue empty before scaling to 0
+  minReplicaCount: 0            # scale all the way down to zero
+  maxReplicaCount: 5            # never exceed 5 pods
+
+  triggers:
+  - type: redis
+    metadata:
+      address: redis.keda-demo.svc.cluster.local:6379   # full DNS name of Redis
+      listName: job-queue                                # the Redis LIST we're watching
+      listLength: "2"                                    # 1 pod per 2 jobs in queue

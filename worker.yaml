@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flask-worker
+  namespace: keda-demo
+  labels:
+    app: flask-worker
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: flask-worker
+  template:
+    metadata:
+      labels:
+        app: flask-worker
+    spec:
+      containers:
+      - name: flask-worker
+        image: shubhamhadgal2099/flask-worker-keda-demo:v1   # ← updated
+        imagePullPolicy: Always      # ← always pull from registry
+        env:
+        - name: REDIS_HOST
+          value: "redis"
+        - name: REDIS_PORT
+          value: "6379"
+        - name: QUEUE_NAME
+          value: "job-queue"
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
